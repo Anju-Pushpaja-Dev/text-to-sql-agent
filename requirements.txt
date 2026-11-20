@@ -1,0 +1,11 @@
+langchain
+langgraph
+langchain-google-genai
+sqlalchemy
+psycopg[binary]
+sqlglot
+pandas
+plotly
+streamlit
+python-dotenv
+pytest
