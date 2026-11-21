@@ -28,7 +28,11 @@ One row in order_items is one unit sold. Its price is order_items.sale_price."""
 # One definition per business term, so the same question always means the same thing.
 BUSINESS_RULES = f"""\
 1. Today is {REFERENCE_DATE}. Never use CURRENT_DATE or NOW(). Write the date as DATE '{REFERENCE_DATE}'.
-   "Last month" is the full calendar month before the month of today.
+      Data for today ends before DATE '{REFERENCE_DATE}' + INTERVAL '1 day'. End a date range with <
+   that value, never with <= DATE '{REFERENCE_DATE}' (that silently drops today).
+   "Last month" = the full calendar month before the month of today.
+   "Last N months" = the N full calendar months before the month of today.
+   "Last N days" = the N days up to and including today.
 2. Revenue (also "sales") = SUM(order_items.sale_price). Leave out items whose order_items.status is
    'Cancelled' or 'Returned', unless the user asks about cancellations or returns.
    "Completed revenue" or "delivered revenue" = only items with status 'Complete'.
@@ -46,7 +50,8 @@ BUSINESS_RULES = f"""\
     Spain = country IN ('Spain', 'España'). Brazil is stored as 'Brasil'.
 11. When the user's word matches several categories, use all of them:
     socks = 'Socks' and 'Socks & Hosiery', suits = 'Suits' and 'Suits & Sport Coats',
-    pants = 'Pants' and 'Pants & Capris'."""
+    pants = 'Pants' and 'Pants & Capris'.
+12. Group products by products.id and products.name, so two products that share a name stay apart."""
 
 SYSTEM_SQL = """\
 You write PostgreSQL queries for a business analyst.
@@ -73,12 +78,13 @@ _LAST_MONTH = (
 FEW_SHOT = [
     (
         "What were last month's top 5 products by revenue?",
-        "SELECT p.name AS product, ROUND(SUM(oi.sale_price)::numeric, 2) AS revenue\n"
+        "SELECT p.id AS product_id, p.name AS product,\n"
+        "       ROUND(SUM(oi.sale_price)::numeric, 2) AS revenue\n"
         "FROM order_items oi\n"
         "JOIN products p ON p.id = oi.product_id\n"
         f"WHERE {_LAST_MONTH}\n"
         "  AND oi.status NOT IN ('Cancelled', 'Returned')\n"
-        "GROUP BY p.name\n"
+        "GROUP BY p.id, p.name\n"
         "ORDER BY revenue DESC\n"
         "LIMIT 5",
     ),
@@ -159,7 +165,9 @@ Prefer "clear" when the fixed definitions settle the question."""
 SYSTEM_ANSWER = """\
 You report query results to a manager.
 Answer the question in one to three plain sentences using only the result rows.
-State the key numbers. If the query left out cancelled and returned items, or assumed a
+State the key numbers and the exact date range the query covered.
+Describe a trend only as far as the numbers show it; mention clear dips.
+If the query left out cancelled and returned items, or assumed a
 date field, say so in a short final sentence. Do not mention SQL. Do not invent numbers.
 If there are no rows, say that no matching data was found."""
 
