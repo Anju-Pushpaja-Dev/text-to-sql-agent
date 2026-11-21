@@ -1,0 +1,71 @@
+TABLE distribution_centers  (10 rows)
+  id bigint
+  name text   -- values: 'Charleston SC', 'Chicago IL', 'Houston TX', 'Los Angeles CA', 'Memphis TN', 'Mobile AL', 'New Orleans LA', 'Philadelphia PA', 'Port Authority of New York/New Jersey NY/NJ', 'Savannah GA'
+  latitude double precision
+  longitude double precision
+
+TABLE inventory_items  (490,705 rows)
+  id bigint
+  product_id bigint
+  created_at timestamp with time zone
+  sold_at timestamp with time zone
+  cost double precision
+  product_category text   -- values: 'Accessories', 'Active', 'Blazers & Jackets', 'Clothing Sets', 'Dresses', 'Fashion Hoodies & Sweatshirts', 'Intimates', 'Jeans', 'Jumpsuits & Rompers', 'Leggings', 'Maternity', 'Outerwear & Coats', 'Pants', 'Pants & Capris', 'Plus', 'Shorts', 'Skirts', 'Sleep & Lounge', 'Socks', 'Socks & Hosiery', 'Suits', 'Suits & Sport Coats', 'Sweaters', 'Swim', 'Tops & Tees', 'Underwear'
+  product_name text
+  product_brand text
+  product_retail_price double precision
+  product_department text   -- values: 'Men', 'Women'
+  product_sku text
+  product_distribution_center_id bigint
+
+TABLE order_items  (181,759 rows)
+  id bigint
+  order_id bigint
+  user_id bigint
+  product_id bigint
+  inventory_item_id bigint
+  status text   -- values: 'Cancelled', 'Complete', 'Processing', 'Returned', 'Shipped'
+  created_at timestamp with time zone
+  shipped_at timestamp with time zone
+  delivered_at timestamp with time zone
+  returned_at timestamp with time zone
+  sale_price double precision
+
+TABLE orders  (125,226 rows)
+  order_id bigint
+  user_id bigint
+  status text   -- values: 'Cancelled', 'Complete', 'Processing', 'Returned', 'Shipped'
+  gender text   -- values: 'F', 'M'
+  created_at timestamp with time zone
+  returned_at timestamp with time zone
+  shipped_at timestamp with time zone
+  delivered_at timestamp with time zone
+  num_of_item bigint
+
+TABLE products  (29,120 rows)
+  id bigint
+  cost double precision
+  category text   -- values: 'Accessories', 'Active', 'Blazers & Jackets', 'Clothing Sets', 'Dresses', 'Fashion Hoodies & Sweatshirts', 'Intimates', 'Jeans', 'Jumpsuits & Rompers', 'Leggings', 'Maternity', 'Outerwear & Coats', 'Pants', 'Pants & Capris', 'Plus', 'Shorts', 'Skirts', 'Sleep & Lounge', 'Socks', 'Socks & Hosiery', 'Suits', 'Suits & Sport Coats', 'Sweaters', 'Swim', 'Tops & Tees', 'Underwear'
+  name text
+  brand text
+  retail_price double precision
+  department text   -- values: 'Men', 'Women'
+  sku text
+  distribution_center_id bigint
+
+TABLE users  (100,000 rows)
+  id bigint
+  first_name text
+  last_name text
+  email text
+  age bigint
+  gender text   -- values: 'F', 'M'
+  state text
+  street_address text
+  postal_code text
+  city text
+  country text   -- values: 'Australia', 'Austria', 'Belgium', 'Brasil', 'China', 'Colombia', 'Deutschland', 'España', 'France', 'Germany', 'Japan', 'Poland', 'South Korea', 'Spain', 'United Kingdom', 'United States'
+  latitude double precision
+  longitude double precision
+  traffic_source text   -- values: 'Display', 'Email', 'Facebook', 'Organic', 'Search'
+  created_at timestamp with time zone
