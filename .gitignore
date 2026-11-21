@@ -6,3 +6,4 @@ data/
 eval/results/
 .pytest_cache/
 .streamlit/secrets.toml
+scripts/list_models.py
