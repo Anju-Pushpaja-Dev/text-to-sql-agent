@@ -18,6 +18,8 @@ def fake(monkeypatch):
 
     def run_query(sql, max_rows=200):
         executed.append(sql)
+        if "db_is_down" in sql:
+            raise db.DatabaseUnavailable("Cannot reach the database")
         if "no_such_column" in sql:
             raise RuntimeError('column "no_such_column" does not exist')
         return ["n"], [(42,)]
@@ -104,3 +106,11 @@ def test_eval_mode_skips_the_summary(fake):
     result = agent.ask("How many orders?", summarize=False)
     assert result["status"] == "answered"
     assert replies == []
+
+
+def test_database_outage_stops_without_corrections(fake):
+    replies, executed = fake
+    replies += [CLEAR, "SELECT 1 AS db_is_down FROM orders"]
+    with pytest.raises(db.DatabaseUnavailable):
+        agent.ask("How many orders?")
+    assert len(executed) == 1          # no correction attempts were made

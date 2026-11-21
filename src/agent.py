@@ -88,7 +88,9 @@ def validate_sql(state: AgentState) -> dict:
 def execute(state: AgentState) -> dict:
     try:
         columns, rows = db.run_query(state["sql"])
-    except Exception as exc:  # noqa: BLE001  any database error goes back to the LLM
+    except db.DatabaseUnavailable:
+        raise  # an outage is not a SQL mistake: stop instead of asking the LLM to fix it
+    except Exception as exc:  # noqa: BLE001  any other database error goes back to the LLM
         reason = str(getattr(exc, "orig", exc)).strip()[:500]
         return {"error": f"Database error: {reason}",
                 "trace": [{"step": "execute", "detail": f"error: {reason}"}]}
