@@ -51,7 +51,8 @@ BUSINESS_RULES = f"""\
 11. When the user's word matches several categories, use all of them:
     socks = 'Socks' and 'Socks & Hosiery', suits = 'Suits' and 'Suits & Sport Coats',
     pants = 'Pants' and 'Pants & Capris'.
-12. Group products by products.id and products.name, so two products that share a name stay apart."""
+12. Group products by products.id and products.name, and customers by users.id, never by
+    name or email alone. Names and emails are not unique, so grouping by them merges people."""
 
 SYSTEM_SQL = """\
 You write PostgreSQL queries for a business analyst.
