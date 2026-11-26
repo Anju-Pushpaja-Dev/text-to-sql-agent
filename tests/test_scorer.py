@@ -1,3 +1,4 @@
+from datetime import date, datetime, timezone
 from decimal import Decimal
 
 from eval.scorer import compare
@@ -46,3 +47,12 @@ def test_different_row_count_fails():
 
 def test_two_empty_results_match():
     assert compare([], [])["strict"]
+
+
+def test_month_label_matches_truncated_timestamp():
+    month_start = datetime(2023, 7, 1, tzinfo=timezone.utc)
+    assert compare([("2023-07", 5)], [(month_start, 5)])["strict"]
+
+
+def test_month_label_matches_date():
+    assert compare([("2023-07", 5)], [(date(2023, 7, 1), 5)])["strict"]

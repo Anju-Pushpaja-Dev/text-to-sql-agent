@@ -9,11 +9,14 @@ Rules:
 - rows stay paired: a value may not wander to another row
 - lenient mode also accepts extra columns in the prediction (e.g. an id next to a name)
 """
+import re
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
 from itertools import permutations
 
+
+_MONTH = re.compile(r"^\d{4}-\d{2}$")
 
 def normalize(value):
     if value is None:
@@ -23,10 +26,15 @@ def normalize(value):
     if isinstance(value, (int, float, Decimal)):
         return round(float(value), 2)
     if isinstance(value, datetime):
+        if (value.hour, value.minute, value.second, value.microsecond) == (0, 0, 0, 0):
+            return value.date().isoformat()          # a truncated month or day
         return value.isoformat()
     if isinstance(value, date):
         return value.isoformat()
-    return str(value).strip()
+    text = str(value).strip()
+    if _MONTH.match(text):
+        return text + "-01"                          # '2023-07' -> '2023-07-01'
+    return text
 
 
 def _table(rows: list) -> list[tuple]:
