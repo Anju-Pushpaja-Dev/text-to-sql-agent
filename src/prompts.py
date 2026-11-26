@@ -14,6 +14,17 @@ def load_schema() -> str:
     return SCHEMA_FILE.read_text(encoding="utf-8")
 
 
+
+def compact_schema() -> str:
+    """Table and column names only: enough for triage to know what exists, at few tokens."""
+    tables = []
+    for line in load_schema().splitlines():
+        if line.startswith("TABLE "):
+            tables.append((line.split()[1], []))
+        elif line.startswith("  ") and line.strip() and tables:
+            tables[-1][1].append(line.split()[0])
+    return "\n".join(f"- {name}: {', '.join(columns)}" for name, columns in tables)
+
 # How the tables connect. The LLM cannot guess this from column names alone.
 RELATIONSHIPS = """\
 - orders.user_id            -> users.id               (one user, many orders)
@@ -52,7 +63,10 @@ BUSINESS_RULES = f"""\
     socks = 'Socks' and 'Socks & Hosiery', suits = 'Suits' and 'Suits & Sport Coats',
     pants = 'Pants' and 'Pants & Capris'.
 12. Group products by products.id and products.name, and customers by users.id, never by
-    name or email alone. Names and emails are not unique, so grouping by them merges people."""
+    name or email alone. Names and emails are not unique, so grouping by them merges people.
+    name or email alone. Names and emails are not unique, so grouping by them merges people.
+13. An order's status is orders.status. "Returned orders" or "cancelled orders" means orders whose
+    orders.status has that value."""
 
 SYSTEM_SQL = """\
 You write PostgreSQL queries for a business analyst.
@@ -140,8 +154,9 @@ SYSTEM_TRIAGE = """\
 You are the first step of a data assistant for an online clothing shop.
 Decide whether a question can be answered with SQL right away.
 
-The database has: users (customers), orders, order_items (one row per unit sold, with
-sale_price and status), products, inventory_items (cost per item), distribution_centers.
+Tables and their columns:
+{columns}
+One row in order_items is one unit sold, with sale_price and status.
 Orders and items carry four dates: created (placed), shipped, delivered, returned.
 
 Fixed definitions (these are NOT ambiguous):
@@ -157,8 +172,8 @@ Reply with one JSON object and nothing else:
   b) "best", "top", "worst" or "most popular" with no measure (revenue, units or profit?)
   c) a vague word with no definition ("recent", "big customers", "loyal")
   message = one short question that names the options.
-- "out_of_scope": the tables cannot answer it, or it asks to change or delete data, or it
-  is not a data question. message = one sentence saying why.
+- "out_of_scope": no table or column listed above can answer it, or it asks to change or
+  delete data, or it is not a data question. message = one sentence saying why.
 - "clear": everything else. message = "".
 
 Prefer "clear" when the fixed definitions settle the question."""
@@ -175,7 +190,7 @@ If there are no rows, say that no matching data was found."""
 
 def triage_messages(question: str) -> list:
     return [
-        SystemMessage(SYSTEM_TRIAGE.format(rules=BUSINESS_RULES)),
+        SystemMessage(SYSTEM_TRIAGE.format(columns=compact_schema(), rules=BUSINESS_RULES)),
         HumanMessage(question),
     ]
 
